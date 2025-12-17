@@ -1,6 +1,7 @@
 package project.crud.todo.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,8 +18,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
-@Service
-public class TaskServiceImpl implements TaskService {
+@Service("taskService1")
+class TaskServiceImpl implements TaskService {
     public final int DEFAULT_TASK_SIZE = 20; //Private로 변경
     public final TaskRepository taskRepository;
 
@@ -68,13 +69,8 @@ public class TaskServiceImpl implements TaskService {
         Pageable pageable = PageRequest.of(page, DEFAULT_TASK_SIZE, Sort.by("id")); // 그거 알아 ? Pageable 자체도 Controller에서 받을 수 있다?
         Page<Task> tasks = taskRepository.findAllByYearAndMonth(year, month, pageable);
         return tasks.stream()
-                .map(task -> new TaskDTO( // 이것도 FROM 쓸 수 있을듯
-                        task.getId()
-                        , task.getContent()
-                        , task.getYear()
-                        , task.getMonth()
-                        , task.getDay()
-                )).collect(Collectors.toList());
+                .map(TaskDTO::from)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -83,13 +79,8 @@ public class TaskServiceImpl implements TaskService {
         Pageable pageable = PageRequest.of(page, DEFAULT_TASK_SIZE, Sort.by("id"));
         Page<Task> tasks = taskRepository.findAllByYearAndMonthAndDay(year, month, day, pageable);
         return tasks.stream()
-                .map(task -> new TaskDTO(// 이것도 FROM 쓸 수 있을듯
-                        task.getId()
-                        , task.getContent()
-                        , task.getYear()
-                        , task.getMonth()
-                        , task.getDay()
-                )).collect(Collectors.toList());
+                .map(TaskDTO::from)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -104,7 +95,7 @@ public class TaskServiceImpl implements TaskService {
         return countArr;
     }
 
-    public int getLastDay(int year, int month) {
+    private int getLastDay(int year, int month) {
         int[] lastDayByMonth = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
         if (month == 2) {
             if (year % 4 == 0 && year % 100 != 0 || year % 400 == 0) {

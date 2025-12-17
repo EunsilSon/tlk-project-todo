@@ -1,5 +1,7 @@
 package project.crud.todo.domain.dto;
 
+import project.crud.todo.domain.entity.Task;
+
 /**
  * record 객체로 변경 추천
  */
@@ -16,6 +18,16 @@ public class TaskDTO {
         this.year = year;
         this.month = month;
         this.day = day;
+    }
+
+    public static TaskDTO from(Task task) {
+        return new TaskDTO( // 이것도 FROM 쓸 수 있을듯
+                task.getId()
+                , task.getContent()
+                , task.getYear()
+                , task.getMonth()
+                , task.getDay()
+        );
     }
 
     public Long getId() {
